@@ -12,11 +12,14 @@ Cấu hình (video.json), đường dẫn ảnh tính từ thư mục chứa fil
   "grade": "true",                # true: giữ màu thật, tăng tương phản nhẹ | soft | none
   "audio": "voice.mp3",           # tùy chọn: giọng đọc
   "script": "Lời đọc đầy đủ...",  # dùng để chạy phụ đề theo giọng (không có audio thì ước lượng)
-  "hook": {"text": "Câu hook to ở giây đầu", "duration": 2.2},
+  "hook": {"text": "Câu hook to ở giây đầu", "duration": 2.2, "y": 0.25},  # y: tâm hook, 0.12 nếu người mẫu toàn thân
+  "subtitle_y": 0.66,             # tâm phụ đề (tỉ lệ chiều cao)
   "scenes": [
     {"image": "1.jpg", "duration": 1.0, "motion": "zoom_in", "fit": "auto"},
-    {"image": "1.jpg", "focus": [0.5, 0.35, 1.3], "duration": 0.8}   # cận chi tiết
+    {"image": "1.jpg", "focus": [0.5, 0.35, 1.3], "duration": 0.8},  # cận chi tiết
+    {"video": "clip.mp4", "start": 0, "duration": 6}                    # đoạn video (vd. người mẫu AI)
   ],
+  "note": {"text": "Người mẫu minh họa bằng AI"},   # tùy chọn: dòng chú thích nhỏ ở mép trên
   "end_card": {"image": "1.jpg", "text": "Xem ở giỏ hàng", "duration": 1.8}
 }
 
@@ -25,6 +28,9 @@ fit:    auto | cover | contain | blur
         (auto: nền trắng -> contain; ảnh vuông/ngang -> blur; ảnh dọc -> cover)
 focus:  [cx, cy, zoom] — cắt cận một vùng của ảnh (tọa độ 0..1), zoom 1.0–1.6.
         Ảnh shop thường chỉ 800px: zoom > 1.6 sẽ vỡ.
+video:  cảnh là file video: cắt cho đầy khung 9:16, phát từ "start" (giây) trong "duration" giây
+        (bỏ trống = hết clip). Âm thanh của clip bị bỏ. Cảnh video không bị co giãn theo giọng.
+note:   chữ nhỏ trắng, đổ bóng, ở mép trên suốt video (trừ thẻ cuối). Dùng để ghi chú hình AI.
 drive_max_mb: mặc định 2.9 — xuất thêm <output>_drive.mp4 (720p, dưới 3 MB) để tải lên Drive; 0 để tắt.
 Font hook/phụ đề: UTM Impact nếu có file trong tools/fonts/ (UTM-Impact.ttf), nếu không dùng Anton.
 Phụ đề: có "script" thì tự chia câu, căn thời gian theo độ dài và khoảng lặng của giọng.
@@ -346,6 +352,30 @@ def subtitle_track(script, total, audio=None):
     return [(a, b, txt) for txt, a, b, _ in track]
 
 
+def video_frames(path, start, dur, fps, grade_mode):
+    """Đọc khung hình từ file video, cắt cho đầy khung W×H."""
+    cmd = ["ffmpeg", "-loglevel", "error", "-ss", str(start or 0), "-i", path]
+    if dur:
+        cmd += ["-t", str(dur)]
+    cmd += ["-vf", f"fps={fps},scale={W}:{H}:force_original_aspect_ratio=increase:flags=lanczos,crop={W}:{H}",
+            "-f", "rawvideo", "-pix_fmt", "rgb24", "-"]
+    raw = subprocess.run(cmd, capture_output=True, check=True).stdout
+    size = W * H * 3
+    for k in range(len(raw) // size):
+        img = Image.frombytes("RGB", (W, H), raw[k * size:(k + 1) * size])
+        yield grade(img, grade_mode)
+
+
+def note_layer(text):
+    layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    font = ImageFont.truetype(FONTS["price"], 34)
+    d = ImageDraw.Draw(layer)
+    tw = d.textlength(text, font=font)
+    x, y = (W - tw) / 2, int(H * 0.045)
+    d.text((x, y), text, font=font, fill=(255, 255, 255, 235), stroke_width=3, stroke_fill=(0, 0, 0, 150))
+    return layer
+
+
 def audio_duration(path):
     return float(subprocess.check_output(
         ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", path]).decode().strip())
@@ -362,7 +392,7 @@ def render(cfg_path):
     scenes = list(cfg["scenes"])
     ec = cfg.get("end_card")
     if ec:
-        scenes.append({"image": ec.get("image", scenes[0]["image"]), "text": ec.get("text", ""),
+        scenes.append({"image": ec.get("image") or scenes[0].get("image"), "text": ec.get("text", ""),
                        "duration": ec.get("duration", 1.8), "motion": "zoom_out",
                        "fit": ec.get("fit", "auto"), "focus": ec.get("focus"),
                        "end": True})
@@ -379,17 +409,30 @@ def render(cfg_path):
         speech = len(script.split()) / cfg.get("syllables_per_sec", 4.3) + 0.4
     else:
         speech = None
+    for sc in scenes:  # cảnh video: thời lượng cố định theo clip
+        if sc.get("video") and not sc.get("duration"):
+            sc["duration"] = audio_duration(os.path.join(root, sc["video"])) - sc.get("start", 0)
     if speech and cfg.get("fit_to_audio", True):
-        planned = sum(sc.get("duration", 1.0) for sc in scenes)
-        k = (speech + 0.5) / planned
-        for sc in scenes:
-            sc["duration"] = max(0.6, sc.get("duration", 1.0) * k)
+        # Có cảnh video thì thẻ cuối cũng giữ nguyên thời lượng; chỉ co giãn cảnh ảnh còn lại.
+        has_video = any(sc.get("video") for sc in scenes)
+        is_fixed = lambda sc: sc.get("video") or (has_video and sc.get("end"))
+        fixed = sum(sc["duration"] for sc in scenes if sc.get("video"))
+        planned = sum(sc.get("duration", 1.0) for sc in scenes if not is_fixed(sc))
+        if planned:
+            k = max(0.0, speech + 0.5 - fixed) / planned
+            for sc in scenes:
+                if not is_fixed(sc):
+                    sc["duration"] = max(0.6, sc.get("duration", 1.0) * k)
 
     subs = subtitle_track(script, speech, audio_path) if subs_on else []
     sub_cache = {}
     hook = cfg.get("hook")
-    hook_layer = bold_block(hook["text"], 104, H * 0.25, W * 0.82, boxed=True) if hook else None
+    hook_y = H * hook.get("y", 0.25) if hook else 0  # tâm khối hook (tỉ lệ chiều cao); hạ thấp nếu che mặt
+    hook_layer = bold_block(hook["text"], 104, hook_y, W * 0.82, boxed=True) if hook else None
+    sub_y = H * cfg.get("subtitle_y", 0.66)
     hook_dur = hook.get("duration", 2.2) if hook else 0
+    note = cfg.get("note")
+    note_img = note_layer(note["text"]) if note else None
 
     silent = out + ".silent.mp4"
     ff = subprocess.Popen(
@@ -401,24 +444,33 @@ def render(cfg_path):
     punch = 4  # số khung "zoom punch" cuối mỗi cảnh = chuyển cảnh bằng chuyển động
     gframe = 0
     for i, sc in enumerate(scenes):
-        base = build_base(os.path.join(root, sc["image"]), sc.get("fit", "auto"), backdrop, grade_mode,
-                          sc.get("focus"), style)
-        motion = sc.get("motion", "zoom_in" if i % 2 == 0 else "zoom_out")
-        if base.info.get("fit") == "blur" and motion.startswith("pan"):
-            motion = "zoom_in" if motion in ("pan_up", "pan_left") else "zoom_out"
+        vframes = None
+        if sc.get("video"):
+            vframes = list(video_frames(os.path.join(root, sc["video"]), sc.get("start", 0),
+                                        sc.get("duration"), fps, grade_mode))
+            sc["duration"] = len(vframes) / fps
+            base, motion = None, "still"
+        else:
+            base = build_base(os.path.join(root, sc["image"]), sc.get("fit", "auto"), backdrop, grade_mode,
+                              sc.get("focus"), style)
+            motion = sc.get("motion", "zoom_in" if i % 2 == 0 else "zoom_out")
+            if base.info.get("fit") == "blur" and motion.startswith("pan"):
+                motion = "zoom_in" if motion in ("pan_up", "pan_left") else "zoom_out"
         if sc.get("end"):
             txt = end_card_layer(sc["text"]) if style == "sale" else text_layer(sc["text"], "caption", None)
         elif subs_on:
             txt = None
+        elif vframes is not None:
+            txt = None
         else:
             txt = text_layer(sc.get("text", ""), sc.get("text_style", "title" if i == 0 else "caption"),
                              under=frame_at(base, motion, 0.5))
-        n = max(1, round(sc.get("duration", 1.0) * fps))
+        n = len(vframes) if vframes is not None else max(1, round(sc.get("duration", 1.0) * fps))
         last = i == len(scenes) - 1
         for f in range(n):
             t = f / max(1, n - 1)
             now = gframe / fps
-            fr = frame_at(base, motion, t)
+            fr = vframes[f] if vframes is not None else frame_at(base, motion, t)
             if not last and f >= n - punch:
                 kk = (f - (n - punch) + 1) / punch
                 z = 1 + 0.10 * kk * kk
@@ -436,8 +488,10 @@ def render(cfg_path):
                 cur = next((s_ for s_ in subs if s_[0] <= now < s_[1]), None)
                 if cur:
                     if cur[2] not in sub_cache:
-                        sub_cache[cur[2]] = bold_block(cur[2], 84, H * 0.66, W * 0.78)
+                        sub_cache[cur[2]] = bold_block(cur[2], 84, sub_y, W * 0.78)
                     fr = Image.alpha_composite(fr, sub_cache[cur[2]])
+            if note_img is not None and not sc.get("end"):
+                fr = Image.alpha_composite(fr, note_img)
             if hook_layer is not None and now < hook_dur:
                 # bật ra: phóng từ 85% lên 100% trong 5 khung đầu
                 p_ = min(1.0, gframe / 5)
@@ -445,7 +499,7 @@ def render(cfg_path):
                     sz = 0.85 + 0.15 * p_
                     hl = hook_layer.resize((int(W * sz), int(H * sz)), Image.BICUBIC)
                     tmp = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-                    tmp.paste(hl, ((W - hl.width) // 2, int(H * 0.25 - H * 0.25 * sz)))
+                    tmp.paste(hl, ((W - hl.width) // 2, int(hook_y - hook_y * sz)))
                     fr = Image.alpha_composite(fr, tmp)
                 else:
                     fr = Image.alpha_composite(fr, hook_layer)
