@@ -55,7 +55,7 @@ Các kênh affiliate tách biệt hoàn toàn với thương hiệu cá nhân b�
 
 Chủ dự án gửi ảnh sản phẩm → dựng video người mẫu AI **mặc hoặc cầm** sản phẩm, giọng Trúc Ly đọc ngoài khung hình, phụ đề karaoke → chủ dự án gắn link affiliate khi đăng. Mẫu: `projects/aodai-do-khanh-giang/`.
 
-- **Người mẫu cố định: Character "Mẫu U50"** trên Creative Claw, id `ca19c9bb-c8c0-4397-aae2-acf53dcda8d1` (phụ nữ khoảng 50 tuổi, mặt phúc hậu, búi tóc thấp, hoa tai ngọc trai). Dùng cho **mọi** video định dạng này: truyền `character_ids` khi tạo ảnh khung và storyboard. Không mô tả lại khuôn mặt trong prompt. Ảnh gốc khuôn mặt: `projects/aodai-do-khanh-giang/face_crop.jpg`.
+- **Người mẫu cố định: Character "Mẫu U50"** trên Creative Claw, id `ca19c9bb-c8c0-4397-aae2-acf53dcda8d1` (phụ nữ khoảng 50 tuổi, mặt phúc hậu, búi tóc thấp, hoa tai ngọc trai). Dùng cho **mọi** video định dạng này: truyền `character_ids` khi tạo ảnh khung và storyboard. Không mô tả lại khuôn mặt trong prompt. Hồ sơ đã duyệt (bản B, 08/12): `assets/mau-u50/character_sheet.jpg`; ảnh gốc khuôn mặt: `assets/mau-u50/face_goc.jpg` (nên truyền kèm làm tham chiếu khuôn mặt).
 - Quy trình (theo workflow `ugc-ad` của Creative Claw): ảnh khung 9:16 (nano-banana-2, ảnh shop làm tham chiếu sản phẩm) → storyboard 4 cảnh 21:9 → video `seedance-2.0-mini` 15 giây, 720p, `generate_audio: false` → `tools/tts_vieneu.py` → `make_video.py` với cảnh `{"video": "clip.mp4"}`, `hook.y: 0.115`, `subtitle_y: 0.75`, `note`.
 - Chỉ dựng các góc shop có ảnh (thường là trước và 3/4 trước). Không để AI tự vẽ mặt sau sản phẩm.
 - Lời đọc theo Quy tắc 1: chất liệu, size, chính sách đổi trả lấy từ trang sản phẩm. Người mẫu không nói, không lời chứng thực kiểu "mình mặc thấy...".
