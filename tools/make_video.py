@@ -509,8 +509,11 @@ def render(cfg_path):
     ff.wait()
 
     if audio_path:
+        # Đệm khoảng lặng cho giọng bằng độ dài hình, để không mất thẻ cuối (không dùng -shortest)
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", silent, "-i", audio_path,
-                        "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", out], check=True)
+                        "-filter_complex", "[1:a]apad[a]", "-map", "0:v", "-map", "[a]",
+                        "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-t", f"{gframe / fps:.3f}", out],
+                       check=True)
         os.remove(silent)
     else:
         os.replace(silent, out)
