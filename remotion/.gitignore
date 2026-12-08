@@ -1,0 +1,10 @@
+node_modules
+dist
+.DS_Store
+.env
+
+# Ignore the output video from Git but not videos you import into src/.
+out
+
+# Ảnh/giọng của từng dự án (ảnh của shop, không đưa lên repo)
+public/projects/
