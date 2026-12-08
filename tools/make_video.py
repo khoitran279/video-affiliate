@@ -14,12 +14,13 @@ Cấu hình (video.json), đường dẫn ảnh tính từ thư mục chứa fil
   "script": "Lời đọc đầy đủ...",  # dùng để chạy phụ đề theo giọng (không có audio thì ước lượng)
   "hook": {"text": "Câu hook to ở giây đầu", "duration": 2.2, "y": 0.25},  # y: tâm hook, 0.12 nếu người mẫu toàn thân
   "subtitle_y": 0.66,             # tâm phụ đề (tỉ lệ chiều cao)
+  "subtitle_style": "karaoke",    # karaoke (mặc định kênh sale: từ đang đọc chuyển vàng) | plain
   "scenes": [
     {"image": "1.jpg", "duration": 1.0, "motion": "zoom_in", "fit": "auto"},
     {"image": "1.jpg", "focus": [0.5, 0.35, 1.3], "duration": 0.8},  # cận chi tiết
     {"video": "clip.mp4", "start": 0, "duration": 6}                    # đoạn video (vd. người mẫu AI)
   ],
-  "note": {"text": "Người mẫu minh họa bằng AI"},   # tùy chọn: dòng chú thích nhỏ ở mép trên
+  "note": {"text": "Người mẫu dựng bằng AI"},   # tùy chọn: chú thích nhỏ, mặc định góc dưới trái
   "end_card": {"image": "1.jpg", "text": "Xem ở giỏ hàng", "duration": 1.8}
 }
 
@@ -30,7 +31,8 @@ focus:  [cx, cy, zoom] — cắt cận một vùng của ảnh (tọa độ 0..1
         Ảnh shop thường chỉ 800px: zoom > 1.6 sẽ vỡ.
 video:  cảnh là file video: cắt cho đầy khung 9:16, phát từ "start" (giây) trong "duration" giây
         (bỏ trống = hết clip). Âm thanh của clip bị bỏ. Cảnh video không bị co giãn theo giọng.
-note:   chữ nhỏ trắng, đổ bóng, ở mép trên suốt video (trừ thẻ cuối). Dùng để ghi chú hình AI.
+note:   chữ nhỏ trắng (24px), viền mờ, ở góc dưới suốt video (trừ thẻ cuối). Dùng để ghi chú hình AI.
+        "pos": bottom-left (mặc định) | bottom-right | top; "size": cỡ chữ.
 drive_max_mb: mặc định 2.9 — xuất thêm <output>_drive.mp4 (720p, dưới 3 MB) để tải lên Drive; 0 để tắt.
 Font hook/phụ đề: UTM Impact nếu có file trong tools/fonts/ (UTM-Impact.ttf), nếu không dùng Anton.
 Phụ đề: có "script" thì tự chia câu, căn thời gian theo độ dài và khoảng lặng của giọng.
@@ -249,22 +251,7 @@ def bold_block(text, size, cy, maxw, boxed=False, stroke=7, face="impact"):
     """Chữ đậm, căn giữa, tối đa 3 dòng. boxed: chữ tối trên khối trắng bo góc (kiểu chữ TikTok)."""
     layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(layer)
-    face = FONTS.get(face, FONTS["bold"])
-    font = ImageFont.truetype(face, size)
-    lines = wrap(d, text, font, maxw)
-    if len(lines) > 1:  # chia đều các dòng, tránh một chữ rớt xuống dòng cuối
-        n = len(lines)
-        target = d.textlength(text, font=font) / n
-        lo = target
-        while lo <= maxw:
-            cand = wrap(d, text, font, lo)
-            if len(cand) <= n:
-                lines = cand
-                break
-            lo += 8
-    while len(lines) > 3 and font.size > 40:
-        font = ImageFont.truetype(face, font.size - 4)
-        lines = wrap(d, text, font, maxw)
+    font, lines = layout_lines(d, text, size, maxw, face)
     lh = int(font.size * 1.32)
     top = int(cy - lh * len(lines) / 2)
     for k, ln in enumerate(lines):
@@ -283,6 +270,51 @@ def bold_block(text, size, cy, maxw, boxed=False, stroke=7, face="impact"):
             d.text((x, y), ln, font=font, fill=(255, 255, 255, 255),
                    stroke_width=stroke, stroke_fill=(0, 0, 0, 255))
     return layer
+
+
+KARAOKE_ON = (255, 228, 0, 255)   # vàng: từ đã/đang đọc
+KARAOKE_OFF = (255, 255, 255, 255)
+
+
+def karaoke_block(text, n_on, size, cy, maxw, stroke=7, face="impact"):
+    """Phụ đề karaoke: n_on từ đầu (đã và đang đọc) tô vàng, các từ sau giữ trắng. Viền đen."""
+    layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    font, lines = layout_lines(d, text, size, maxw, face)
+    lh = int(font.size * 1.32)
+    top = int(cy - lh * len(lines) / 2)
+    idx = 0
+    for k, ln in enumerate(lines):
+        words = ln.split()
+        x0 = (W - d.textlength(ln, font=font)) / 2
+        y = top + k * lh
+        for j, w in enumerate(words):
+            x = x0 + d.textlength(" ".join(words[:j]) + (" " if j else ""), font=font)
+            d.text((x, y), w, font=font, fill=KARAOKE_ON if idx < n_on else KARAOKE_OFF,
+                   stroke_width=stroke, stroke_fill=(0, 0, 0, 255))
+            idx += 1
+    return layer
+
+
+def layout_lines(d, text, size, maxw, face="impact"):
+    """Chọn font và chia dòng: tối đa 3 dòng, các dòng dài gần bằng nhau."""
+    face = FONTS.get(face, FONTS["bold"])
+    font = ImageFont.truetype(face, size)
+    lines = wrap(d, text, font, maxw)
+    if len(lines) > 1:  # chia đều các dòng, tránh một chữ rớt xuống dòng cuối
+        n = len(lines)
+        target = d.textlength(text, font=font) / n
+        lo = target
+        while lo <= maxw:
+            cand = wrap(d, text, font, lo)
+            if len(cand) <= n:
+                lines = cand
+                break
+            lo += 8
+    while len(lines) > 3 and font.size > 40:
+        font = ImageFont.truetype(face, font.size - 4)
+        lines = wrap(d, text, font, maxw)
+    return font, lines
 
 
 def end_card_layer(text):
@@ -366,14 +398,32 @@ def video_frames(path, start, dur, fps, grade_mode):
         yield grade(img, grade_mode)
 
 
-def note_layer(text):
+def note_layer(text, pos="bottom-left", size=24):
+    """Chú thích nhỏ (vd. hình AI). pos: bottom-left | bottom-right | top."""
     layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    font = ImageFont.truetype(FONTS["price"], 34)
+    font = ImageFont.truetype(FONTS["price"], size)
     d = ImageDraw.Draw(layer)
     tw = d.textlength(text, font=font)
-    x, y = (W - tw) / 2, int(H * 0.045)
-    d.text((x, y), text, font=font, fill=(255, 255, 255, 235), stroke_width=3, stroke_fill=(0, 0, 0, 150))
+    margin = 28
+    if pos == "top":
+        x, y = (W - tw) / 2, int(H * 0.045)
+    else:
+        x = margin if pos == "bottom-left" else W - margin - tw
+        y = H - margin - size - 8
+    d.text((x, y), text, font=font, fill=(255, 255, 255, 220), stroke_width=2, stroke_fill=(0, 0, 0, 140))
     return layer
+
+
+def word_starts(a, b, txt):
+    """Mốc bắt đầu của từng từ trong cụm [a, b]. Tiếng Việt mỗi từ là một âm tiết nên chia gần đều,
+    từ dài hơn được thêm chút thời gian; chừa 8% cuối cụm cho từ cuối ngân."""
+    ws = [1.0 + 0.06 * len(w) for w in txt.split()]
+    span = (b - a) * 0.92
+    out, acc = [], a
+    for w in ws:
+        out.append(acc)
+        acc += span * w / sum(ws)
+    return out
 
 
 def audio_duration(path):
@@ -430,9 +480,11 @@ def render(cfg_path):
     hook_y = H * hook.get("y", 0.25) if hook else 0  # tâm khối hook (tỉ lệ chiều cao); hạ thấp nếu che mặt
     hook_layer = bold_block(hook["text"], 104, hook_y, W * 0.82, boxed=True) if hook else None
     sub_y = H * cfg.get("subtitle_y", 0.66)
+    karaoke = cfg.get("subtitle_style", "karaoke" if style == "sale" else "plain") == "karaoke"
+    sub_words = {}
     hook_dur = hook.get("duration", 2.2) if hook else 0
     note = cfg.get("note")
-    note_img = note_layer(note["text"]) if note else None
+    note_img = note_layer(note["text"], note.get("pos", "bottom-left"), note.get("size", 24)) if note else None
 
     silent = out + ".silent.mp4"
     ff = subprocess.Popen(
@@ -487,9 +539,18 @@ def render(cfg_path):
             if subs_on and not sc.get("end"):
                 cur = next((s_ for s_ in subs if s_[0] <= now < s_[1]), None)
                 if cur:
-                    if cur[2] not in sub_cache:
-                        sub_cache[cur[2]] = bold_block(cur[2], 84, sub_y, W * 0.78)
-                    fr = Image.alpha_composite(fr, sub_cache[cur[2]])
+                    if karaoke:
+                        if cur not in sub_words:
+                            sub_words[cur] = word_starts(*cur)
+                        n_on = sum(1 for t0 in sub_words[cur] if t0 <= now)
+                        key = (cur[2], n_on)
+                        if key not in sub_cache:
+                            sub_cache[key] = karaoke_block(cur[2], n_on, 84, sub_y, W * 0.78)
+                    else:
+                        key = cur[2]
+                        if key not in sub_cache:
+                            sub_cache[key] = bold_block(cur[2], 84, sub_y, W * 0.78)
+                    fr = Image.alpha_composite(fr, sub_cache[key])
             if note_img is not None and not sc.get("end"):
                 fr = Image.alpha_composite(fr, note_img)
             if hook_layer is not None and now < hook_dur:

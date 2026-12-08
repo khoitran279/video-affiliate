@@ -40,7 +40,8 @@ Sheet dùng locale vi_VN: **công thức ngăn cách bằng dấu `;`**, số th
 Các kênh affiliate tách biệt hoàn toàn với thương hiệu cá nhân bất động sản của chủ dự án. Gu "tông trầm, chữ ít và mảnh" trong cài đặt cá nhân **không áp dụng** ở đây. Mục tiêu duy nhất: giữ người xem và ra đơn.
 
 - **Giây đầu:** hook to, rõ, đặt ở 1/4 trên màn hình (chữ đậm trên khối trắng). Hình đầu là cảnh sản phẩm đẹp nhất.
-- **Phụ đề chạy theo giọng** suốt video (chữ trắng viền đen, tối đa 2 dòng chia đều). Truyền `script` vào `make_video.py`.
+- **Phụ đề chạy theo giọng, kiểu karaoke (chủ dự án chọn 08/12):** chữ trắng viền đen, từ đang đọc chuyển vàng, tối đa 2 dòng chia đều. Truyền `script` vào `make_video.py` (mặc định `subtitle_style: "karaoke"`).
+- **Video có người mẫu hoặc cảnh AI:** ghi chú nhỏ "Người mẫu dựng bằng AI" ở góc dưới trái (`note`, chữ 24px), không đặt ở trên hay giữa khung.
 - **Font hook và phụ đề: UTM Impact** (chủ dự án chọn 26/11). Công cụ dùng `tools/fonts/UTM-Impact.ttf` nếu có; chưa có thì dùng Anton (kiểu Impact, miễn phí).
 - **Màu theo hàng thật:** `grade: "true"`, chỉ tăng tương phản và độ nét. Không giảm bão hòa.
 - **Nhịp vừa (chủ dự án chọn 26/11):** 1,8–2,2 giây/cảnh, 6–9 cảnh. Xen cảnh toàn với cảnh cận chi tiết (`focus`): nơ, cổ áo, chất vải, đường may.
