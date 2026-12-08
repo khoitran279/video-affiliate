@@ -2,11 +2,11 @@
 
 Cấu trúc thư mục dự án:
     <project>/script.txt   mỗi dòng một câu; dòng đầu là câu hook
-    <project>/clips/       các clip quay sẵn (mp4/mov), dùng theo thứ tự tên file
+    <project>/clips/       clip quay sẵn (mp4/mov) và/hoặc ảnh sản phẩm (jpg/png/webp), theo thứ tự tên file
     <project>/music.*      nhạc nền (tuỳ chọn, phải có bản quyền)
 
 Chạy:
-    python3 scripts/make_video.py <project> --style khoi
+    python3 scripts/make_video.py <project>                 # mặc định kiểu B (karaoke)
     python3 scripts/make_video.py <project> --style all     # xuất cả 3 kiểu chữ
 """
 import argparse, json, re, subprocess, sys
@@ -152,21 +152,64 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 
 
 # ---------- 3. Hình ----------
+VIDEO_EXT = {".mp4", ".mov", ".m4v", ".mkv"}
+IMAGE_EXT = {".jpg", ".jpeg", ".png", ".webp"}
+
+
+def image_seg_cmd(img, length, variant, seg):
+    """Biến 1 ảnh tĩnh thành cảnh động.
+    variant 0: toàn cảnh (nền mờ + ảnh trọn khung, zoom nhẹ) - thấy trọn sản phẩm, đúng màu thật.
+    variant 1/2/3: cận cảnh phủ kín 9:16 - zoom vào giữa / trượt trái->phải / trượt phải->trái."""
+    n = max(1, round(length * FPS))
+    if variant == 0:
+        z = "1+0.06*on/{n}".format(n=n)
+        fc = (f"[0:v]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},"
+              f"boxblur=30:2,eq=brightness=-0.12[bg];"
+              f"[0:v]scale={W * 2}:-2,zoompan=z='{z}':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2'"
+              f":d={n}:s={W}x{W}:fps={FPS}[fg];"
+              f"[bg][fg]overlay=0:(H-h)/2-140,fps={FPS},format=yuv420p,setsar=1[v]")
+    else:
+        mode = (variant - 1) % 3
+        x = {0: "iw/2-iw/zoom/2",
+             1: f"(iw-iw/zoom)*on/{n}",
+             2: f"(iw-iw/zoom)*(1-on/{n})"}[mode]
+        z = f"1.12+0.10*on/{n}" if mode == 0 else "1.18"
+        fc = (f"[0:v]scale={W * 2}:{H * 2}:force_original_aspect_ratio=increase,crop={W * 2}:{H * 2},"
+              f"zoompan=z='{z}':x='{x}':y='ih/2-ih/zoom/2':d={n}:s={W}x{H}:fps={FPS},"
+              f"format=yuv420p,setsar=1[v]")
+    return ["ffmpeg", "-y", "-loop", "1", "-i", str(img), "-filter_complex", fc, "-map", "[v]",
+            "-frames:v", str(n), "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", str(seg)]
+
+
 def make_visual(clips, total, out_dir, cut):
-    """Cắt clip thành các đoạn ~cut giây, xoay vòng giữa các clip, phủ hết thời lượng giọng."""
+    """Cắt clip/ảnh thành các cảnh ~cut giây, xoay vòng giữa các nguồn, phủ hết thời lượng giọng."""
     seg_dir = out_dir / "segs"
     seg_dir.mkdir(exist_ok=True)
-    durations = [probe_duration(c) for c in clips]
+    is_img = [c.suffix.lower() in IMAGE_EXT for c in clips]
+    durations = [0.0 if im else probe_duration(c) for c, im in zip(clips, is_img)]
     offsets = [0.0] * len(clips)
+    fills = 0
     vf = (f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},"
           f"fps={FPS},format=yuv420p,setsar=1")
     segs, t, i = [], 0.0, 0
     while t < total:
         k = i % len(clips)
         length = min(cut, total - t + 0.05)
+        seg = seg_dir / f"seg_{i:03d}.mp4"
+        if is_img[k]:
+            # Ảnh: cảnh chẵn toàn cảnh, cảnh lẻ cận cảnh (xoay vòng zoom/pan) để nhịp không đều đều
+            if i % 2 == 0:
+                variant = 0
+            else:
+                fills += 1
+                variant = fills
+            run(image_seg_cmd(clips[k], length, variant, seg))
+            segs.append(seg)
+            t += length
+            i += 1
+            continue
         if offsets[k] + length > durations[k]:
             offsets[k] = 0.0
-        seg = seg_dir / f"seg_{i:03d}.mp4"
         run(["ffmpeg", "-y", "-ss", f"{offsets[k]:.3f}", "-t", f"{length:.3f}", "-i", str(clips[k]),
              "-an", "-vf", vf, "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", str(seg)])
         segs.append(seg)
@@ -199,7 +242,7 @@ def render(visual, voice, music, ass, total, out):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("project", type=Path)
-    ap.add_argument("--style", default="khoi", choices=[*STYLES, "all"])
+    ap.add_argument("--style", default="karaoke", choices=[*STYLES, "all"])
     ap.add_argument("--voice", default="Trúc Ly")
     ap.add_argument("--tempo", type=float, default=1.1, help="tốc độ giọng, 1.0 = gốc")
     ap.add_argument("--cut", type=float, default=1.3, help="độ dài mỗi cảnh (giây)")
@@ -207,10 +250,10 @@ def main():
 
     proj = a.project
     lines = [l.strip() for l in (proj / "script.txt").read_text(encoding="utf-8").splitlines() if l.strip()]
-    clips = sorted(p for p in (proj / "clips").iterdir() if p.suffix.lower() in {".mp4", ".mov", ".m4v", ".mkv"})
+    clips = sorted(p for p in (proj / "clips").iterdir() if p.suffix.lower() in VIDEO_EXT | IMAGE_EXT)
     music = next((p for p in proj.glob("music.*")), None)
     if not lines or not clips:
-        sys.exit("Cần script.txt có nội dung và ít nhất 1 clip trong clips/")
+        sys.exit("Cần script.txt có nội dung và ít nhất 1 clip hoặc ảnh trong clips/")
     out_dir = proj / "out"
     out_dir.mkdir(exist_ok=True)
 
