@@ -1,5 +1,8 @@
 """Dựng video affiliate 9:16 tự động: kịch bản + clip -> video có giọng, phụ đề, nhạc nền.
 
+Ghi chú: cách dựng mặc định nay là Remotion (scripts/render_remotion.py). File này vẫn cung cấp
+make_voice() cho bản Remotion và dùng được làm phương án dự phòng chỉ cần ffmpeg.
+
 Cấu trúc thư mục dự án:
     <project>/script.txt   mỗi dòng một câu; dòng đầu là câu hook
     <project>/clips/       clip quay sẵn (mp4/mov) và/hoặc ảnh sản phẩm (jpg/png/webp), theo thứ tự tên file

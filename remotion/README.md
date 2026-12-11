@@ -1,6 +1,11 @@
 # Bản dựng Remotion cho video affiliate
 
-Dùng chung giọng và kịch bản với `scripts/make_video.py`, phụ đề căn theo từng chữ.
+Cách dựng mặc định (chốt 2026-12-11). Một lệnh từ đầu đến cuối:
+
+    python3 scripts/render_remotion.py <project>                # tạo giọng + căn chữ + xuất <project>/out/video.mp4
+    python3 scripts/render_remotion.py <project> --reuse-voice  # giữ giọng cũ, chỉ dựng lại
+
+Các bước thủ công bên dưới chỉ để tham khảo / gỡ lỗi.
 
 1. Tạo giọng (nếu chưa có): `python3 scripts/make_video.py <project>`
 2. Căn thời gian từng chữ: `python3 scripts/align_words.py <project>` -> `<project>/out/remotion.json`
