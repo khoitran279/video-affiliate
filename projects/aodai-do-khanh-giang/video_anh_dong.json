@@ -1,0 +1,67 @@
+{
+  "output": "aodai_do_anh_dong.mp4",
+  "fps": 30,
+  "style": "sale",
+  "grade": "true",
+  "audio": "voice.wav",
+  "script": "Tết này mẹ mặc gì đi chúc Tết? Áo dài đỏ lụa ruby, mềm, bóng nhẹ. Cổ cao viền hạt, họa tiết chim phượng chạy dọc thân áo. Mẹ mặc lên vừa sang mà vẫn hiền. Có size M tới 4XL, shop hỗ trợ đổi size. Mua cho mẹ thì lấy lên một, hai size nhé. Bấm giỏ hàng xem liền.",
+  "hook": {
+    "text": "Tết này mẹ mặc gì?",
+    "duration": 2.2,
+    "y": 0.115
+  },
+  "subtitle_y": 0.75,
+  "note": {
+    "text": "Người mẫu dựng bằng AI"
+  },
+  "scenes": [
+    {
+      "image": "keyframe.jpg",
+      "duration": 2.0,
+      "motion": "zoom_in"
+    },
+    {
+      "image": "keyframe.jpg",
+      "focus": [
+        0.52,
+        0.33,
+        1.5
+      ],
+      "duration": 1.8
+    },
+    {
+      "image": "panel2.jpg",
+      "duration": 2.0,
+      "motion": "pan_up"
+    },
+    {
+      "image": "panel3.jpg",
+      "duration": 2.0,
+      "motion": "zoom_in"
+    },
+    {
+      "image": "keyframe.jpg",
+      "focus": [
+        0.47,
+        0.66,
+        1.3
+      ],
+      "duration": 1.8
+    },
+    {
+      "image": "panel4.jpg",
+      "duration": 2.0,
+      "motion": "zoom_out"
+    },
+    {
+      "image": "panel1.jpg",
+      "duration": 2.0,
+      "motion": "zoom_in"
+    }
+  ],
+  "end_card": {
+    "image": "keyframe.jpg",
+    "text": "Xem ở giỏ hàng",
+    "duration": 1.6
+  }
+}
