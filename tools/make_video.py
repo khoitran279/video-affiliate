@@ -388,7 +388,7 @@ def render(cfg_path):
     subs = subtitle_track(script, speech, audio_path) if subs_on else []
     sub_cache = {}
     hook = cfg.get("hook")
-    hook_layer = bold_block(hook["text"], 104, H * 0.25, W * 0.82, boxed=True) if hook else None
+    hook_layer = bold_block(hook["text"], 104, H * 0.5, W * 0.82, boxed=True) if hook else None
     hook_dur = hook.get("duration", 2.2) if hook else 0
 
     silent = out + ".silent.mp4"
@@ -435,9 +435,12 @@ def render(cfg_path):
             if subs_on and not sc.get("end"):
                 cur = next((s_ for s_ in subs if s_[0] <= now < s_[1]), None)
                 if cur:
-                    if cur[2] not in sub_cache:
-                        sub_cache[cur[2]] = bold_block(cur[2], 84, H * 0.66, W * 0.78)
-                    fr = Image.alpha_composite(fr, sub_cache[cur[2]])
+                    # hook nằm giữa màn hình: trong lúc đó phụ đề hạ thấp để không đè nhau
+                    sub_y = 0.74 if hook_layer is not None and now < hook_dur else 0.66
+                    key = (cur[2], sub_y)
+                    if key not in sub_cache:
+                        sub_cache[key] = bold_block(cur[2], 84, H * sub_y, W * 0.78)
+                    fr = Image.alpha_composite(fr, sub_cache[key])
             if hook_layer is not None and now < hook_dur:
                 # bật ra: phóng từ 85% lên 100% trong 5 khung đầu
                 p_ = min(1.0, gframe / 5)
@@ -445,7 +448,7 @@ def render(cfg_path):
                     sz = 0.85 + 0.15 * p_
                     hl = hook_layer.resize((int(W * sz), int(H * sz)), Image.BICUBIC)
                     tmp = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-                    tmp.paste(hl, ((W - hl.width) // 2, int(H * 0.25 - H * 0.25 * sz)))
+                    tmp.paste(hl, ((W - hl.width) // 2, (H - hl.height) // 2))
                     fr = Image.alpha_composite(fr, tmp)
                 else:
                     fr = Image.alpha_composite(fr, hook_layer)

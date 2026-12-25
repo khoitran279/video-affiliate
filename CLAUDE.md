@@ -39,7 +39,7 @@ Sheet dùng locale vi_VN: **công thức ngăn cách bằng dấu `;`**, số th
 
 Các kênh affiliate tách biệt hoàn toàn với thương hiệu cá nhân bất động sản của chủ dự án. Gu "tông trầm, chữ ít và mảnh" trong cài đặt cá nhân **không áp dụng** ở đây. Mục tiêu duy nhất: giữ người xem và ra đơn.
 
-- **Giây đầu:** hook to, rõ, đặt ở 1/4 trên màn hình (chữ đậm trên khối trắng). Hình đầu là cảnh sản phẩm đẹp nhất.
+- **Giây đầu:** hook to, rõ, đặt giữa màn hình (chữ đậm trên khối trắng). Hình đầu là cảnh sản phẩm đẹp nhất.
 - **Phụ đề chạy theo giọng** suốt video (chữ trắng viền đen, tối đa 2 dòng chia đều). Truyền `script` vào `make_video.py`.
 - **Font hook và phụ đề: UTM Impact** (chủ dự án chọn 26/11). Công cụ dùng `tools/fonts/UTM-Impact.ttf` nếu có; chưa có thì dùng Anton (kiểu Impact, miễn phí).
 - **Màu theo hàng thật:** `grade: "true"`, chỉ tăng tương phản và độ nét. Không giảm bão hòa.
@@ -60,7 +60,7 @@ Các kênh affiliate tách biệt hoàn toàn với thương hiệu cá nhân b�
 Căn cứ: Luật Quảng cáo sửa đổi số 75/2025/QH15 (hiệu lực 01/01/2026); chính sách nội dung AI của TikTok.
 
 1. **Không quảng cáo sai:** chỉ nói điều có trong mô tả sản phẩm hoặc thấy được trên ảnh. Không hứa công dụng sức khỏe, làm đẹp, tâm linh ("chiêu tài"). Không viết lời chứng thực giả kiểu "mình dùng 3 tháng rồi".
-2. **Sản phẩm trên video phải đúng hàng thật:** chỉ dùng ảnh/video của shop. Không dùng AI tạo hoặc chỉnh hình sản phẩm. Chỉnh màu ở mức `grade: "soft"`.
+2. **Sản phẩm trên video phải đúng hàng thật:** chỉ dùng ảnh/video của shop. Không dùng AI tạo hoặc chỉnh hình sản phẩm. Chỉnh màu ở mức `grade: "true"`: chỉ tăng tương phản và độ nét, giữ màu thật.
 3. **Không ghi giá** trên video trừ khi cột E có giá và ghi chú yêu cầu. Giá đổi liên tục.
 4. **Loại ngay** (đặt `Loại`, ghi lý do ở cột R): hàng nhái thương hiệu, sách lậu (giá rẻ bất thường so với giá bìa, shop không chính hãng), rượu từ 15 độ, pháo, thuốc, thực phẩm chức năng, sản phẩm có tuyên bố chữa bệnh.
 5. **Trang sức:** chỉ ghi "bạc 925" khi mô tả shop có giấy kiểm định.

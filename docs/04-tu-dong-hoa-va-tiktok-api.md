@@ -1,28 +1,8 @@
-# 04 — Tự động hóa và TikTok for Developers
+# 04 — TikTok for Developers và cách đăng bài
 
 Cập nhật: 25/11/2026
 
-## Giai đoạn 1: đã chạy
-
-```
-Bạn: thêm sản phẩm vào Sheet + tạo thư mục ảnh trên Drive, dán link vào cột O
-        ↓
-06:12 mỗi sáng: phiên Claude tự chạy trên cloud
-  1. chon-san-pham: đánh giá dòng "Chờ duyệt", ghi nhận xét cột R, loại hàng vi phạm
-  2. dung-video: với dòng "Đã chọn" → tải ảnh → kịch bản → giọng HoaiMy → render
-     → tải video lên Drive "Affiliate - Video đã dựng" → điền P (video), Q (caption), M = "Đã dựng"
-        ↓
-Bạn: xem video trên Drive → đăng TikTok (nhạc, nhãn AI, gắn giỏ) → M = "Đã đăng"
-```
-
-| Thành phần | Vị trí |
-|---|---|
-| Sổ tay agent | `CLAUDE.md` |
-| Skill chọn sản phẩm | `.claude/skills/chon-san-pham/SKILL.md` |
-| Skill dựng video | `.claude/skills/dung-video/SKILL.md` |
-| Công cụ dựng | `tools/make_video.py` |
-
-Đã kiểm tra thông suốt từng khâu: tải ảnh từ Drive riêng tư, tạo giọng Azure HoaiMy (1 credit), tải giọng về, render có tiếng, tải video lên Drive.
+Quy trình chạy tự động hiện hành: xem `../CLAUDE.md` và hai skill trong `.claude/skills/`.
 
 ## TikTok for Developers: kết luận
 
