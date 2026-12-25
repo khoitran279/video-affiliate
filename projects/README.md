@@ -17,9 +17,10 @@ Không gửi giá thì video không ghi giá. Giá thay đổi liên tục, ghi 
 ## Mình trả lại gì
 
 - `video.json`: kịch bản dựng (cảnh, chữ, thời lượng, chuyển động)
-- `voice.mp3`: giọng nữ Hà Nội (Azure HoaiMy), khoảng 1 credit/video
-- `out.mp4`: video 9:16, 1080×1920, sẵn sàng đăng
+- `out.mp4`: video 9:16, 1080×1920
 - `caption.txt`: caption và hashtag
+
+Giọng đọc do bạn tạo (CapCut hoặc tự thu) rồi bỏ vào thư mục ảnh; xem `../CLAUDE.md`.
 
 ## Bạn làm khi đăng
 

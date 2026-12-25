@@ -1,13 +1,12 @@
 # 01 — Nghiên cứu ngách affiliate cho kênh TikTok video AI
 
-Ngày nghiên cứu: 20/11/2026. Số liệu hoa hồng lấy từ blog, chưa đối chiếu với Seller Center. Cần kiểm tra lại khi mở tài khoản.
+Ngày nghiên cứu: 20/11/2026. Định hướng kênh hiện hành: `03-dinh-huong-3-kenh.md`. Số liệu hoa hồng lấy từ blog, chưa đối chiếu với Seller Center. Cần kiểm tra lại khi mở tài khoản.
 
 ## 1. Kết luận
 
 | Thứ tự | Kênh | Ngách | Vai trò |
 |---|---|---|---|
 | 1 | Kênh chính (tuần 1) | **Nhà đẹp và gia dụng thông minh** | Nguồn thu chính, rủi ro thấp |
-| 2 | Kênh thứ hai (tuần 5–6) | **Thú cưng** | Dễ viral bằng AI, ngành đang tăng trưởng |
 | 3 | Kênh thử (tháng 3+) | **Phụ kiện thời trang** (túi, trang sức bạc, đồng hồ) | Ngành có quy mô lớn; chỉ mở khi quy trình đã ổn |
 
 **Ngành tránh**: mỹ phẩm, thực phẩm chức năng, sức khỏe, mẹ và bé. Hoa hồng cao nhưng bị TikTok siết với nội dung AI, lại chịu trách nhiệm pháp lý theo Luật Quảng cáo sửa đổi.
@@ -31,7 +30,6 @@ Mục tiêu 45 triệu/tháng.
 |---|---|---|---|---|
 | Gia dụng nhỏ, decor | 250–400k | khoảng 30k | khoảng 1.500 | 1,5–3 triệu |
 | Gia dụng giá cao (nồi chiên, máy hút bụi) | 1,5–3 triệu | 60–150k | 300–750 | 0,5–1,5 triệu |
-| Thú cưng | 200–300k | khoảng 25k | khoảng 1.800 | 2–3,5 triệu |
 
 *Giả định tỷ lệ chuyển đổi khoảng 0,05–0,1% lượt xem ra đơn. Đây là giả định, sẽ thay bằng số thật sau 4 tuần đầu.
 
@@ -44,14 +42,7 @@ Mục tiêu 45 triệu/tháng.
 
 Mức 40–50 triệu ngay từ tháng 1–3 là không thực tế.
 
-## 4. Nhân vật AI cố định
-
-- Định vị nhân vật là **người tuyển chọn, người trình bày**, không đóng vai "đã dùng thật".
-- Không làm lời chứng thực giả kiểu "mình dùng 3 tháng rồi". Lời chứng thực giả dễ vi phạm Luật Quảng cáo và chính sách TikTok.
-- Hình sản phẩm lấy ảnh hoặc video từ trang sản phẩm làm tham chiếu, AI chỉ tạo bối cảnh và chuyển động. Sản phẩm trên màn hình phải khớp với hàng thật.
-- Luôn bật nhãn "Nội dung do AI tạo".
-
-## 5. Việc cần kiểm tra khi mở tài khoản
+## 4. Việc cần kiểm tra khi mở tài khoản
 
 - [ ] Điều kiện follower để gắn giỏ hàng và gắn link bio (TikTok Seller Center Việt Nam)
 - [ ] Bảng hoa hồng thực tế của 20 sản phẩm mục tiêu

@@ -1,6 +1,6 @@
 # 03 — Định hướng 3 kênh đã chốt
 
-Cập nhật: 25/11/2026. Thay thế phần "Thú cưng" trong tài liệu 01 và 02.
+Cập nhật: 25/11/2026.
 
 | | Kênh 1: Nhà đẹp | Kênh 2: Phụ kiện thời trang | Kênh 3: Sách |
 |---|---|---|---|
